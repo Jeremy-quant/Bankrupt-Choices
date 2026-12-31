@@ -108,7 +108,7 @@ def sell_stocks(value,size):
 def stock_change():
      day=["mon","tue","wed","thr","fri"]
      global value
-     value= value+random.randint(-2,0)
+     value= value+random.randint(-2,2)
      if value<= 0:
           value=1
      last_five.append(value)
