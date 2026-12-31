@@ -12,7 +12,7 @@ from PIL import Image ,ImageTk
 import random
 value=10
 x=10
-money=10000000000
+money=10000
 invidia=0
 last_five=[value]
 speed=3000
