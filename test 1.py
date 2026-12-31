@@ -1,0 +1,201 @@
+# this is the basic code of the game for stuff like buying selling and the gui this is not ai code I merely used Ai as a reference on what to do when I did not understand
+#how to implement something but no part of this cody is copy pasted
+import tkinter as tk
+import time
+from tkinter import font
+from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg
+import matplotlib.pyplot as plot
+import matplotlib
+import threading
+from tkinter import *
+from PIL import Image ,ImageTk
+import random
+value=10
+x=10
+money=10000
+invidia=0
+last_five=[value]
+#this is js a quick function for updating the money you have and the number of stocks you hold in gui
+def end():
+     start_game.destroy()
+     plot.close("all")
+def end_menu():
+     frame1.destroy()
+     logo_label.destroy()
+
+
+global new_money
+def new_money():
+    msg.set(f"${money}")
+    stock_amount.set(F"holding {invidia} shares")
+
+def upgrades_menu():
+     fr.place_forget()
+     stats.place_forget()
+     canvas.get_tk_widget().place_forget()
+     upgrades_button.place_forget()
+     global stocks
+     stocks=tk.Button(text="Stock",fg="black",font=("helvetica",14))
+     stocks.pack(anchor="nw",padx=10,pady=10)
+     stocks.config(command=lambda :back_to_stocks())
+     global speed_upgrade
+     speed_upgrade=tk.Frame(start_game,bg="white")
+     speed_msg=tk.Message(speed_upgrade,text="NEED for speed         \n[-100ms for stock change]",font=("helvetica",14),)
+     speed_button=tk.Button(speed_upgrade,text="$4000",fg="green",font=("helvetica",14))
+     stats.place(anchor="ne",relx=0.99,rely=0.01)
+     speed_upgrade.pack(fill="x",pady=25)
+     speed_button.pack(side="right",padx=10)
+     speed_msg.pack(side="left",padx=10)
+
+
+def back_to_stocks():
+     speed_upgrade.pack_forget()
+     global stocks
+     stocks.pack_forget()
+     stats.place(anchor="ne",relx=0.99,rely=0.02)
+     fr.place(anchor="sw",relx=0.01,rely=0.99)
+     e.pack(side="left",padx=10)
+     global b
+     b.pack(side="left",padx=10)
+     global sel
+     sel.pack(side="left",padx=10)
+     global fig,ax,canvas
+     canvas.get_tk_widget().place(anchor="nw",relx=0.01,rely=0.1,relheight=0.8, relwidth=0.85)
+     upgrades_button.place(anchor="nw",relx=0.01,rely=0.01)
+
+
+     
+     
+
+
+     
+     
+
+
+# this is the function for buying stocks and ensuring you have enough money
+def buy_stocks(value,size):
+    global money
+    if (money<(int(value)*int(size))):
+        nomoney.place(anchor="center",relx=0.5,rely=0.8)
+        start_game.after(600,nomoney.place_forget)
+        
+        return "no"
+    size=int(e.get())
+    money=money-(value*int(size))
+    global invidia
+    invidia=invidia+size
+    print(invidia)
+    new_money()
+
+    if money<=0 and (invidia)==0:
+            fail.place(anchor="center", relx=0.5,rely=0.5)
+
+#this is the function for selling stocks and ensuring everything that comes with that
+def sell_stocks(value,size):
+     global invidia
+     if (invidia*value)<(value*int(size)):
+          nostock.place(anchor="center",relx=0.5,rely=0.8)
+          start_game.after(600,nostock.place_forget)
+
+          return "no"
+     size=int(e.get())
+     global money
+     money=money+(size*value)
+     invidia=invidia-size    
+     print(invidia)
+     new_money()
+
+def stock_change():
+     day=["mon","tue","wed","thr","fri"]
+     global value
+     value= value+random.randint(-2,0)
+     if value<= 0:
+          value=1
+     last_five.append(value)
+     price_history=last_five[-5:]
+     print(price_history)
+     current_days=day[:len(price_history)]
+     ax.clear()
+     ax.plot(current_days,price_history)
+     ax.set_facecolor("black")
+     canvas.draw()
+     start_game.after(3000,stock_change)
+    
+
+
+
+#this is the place where I put most of the gui
+def main():
+    end_menu()
+    global start_game
+    global fail
+    fail=tk.Message(text="You went bankrupt, time to go get a real job",font=(defualt_font.cget("family"),40),fg="white", bg="black")
+    global nostock
+    nostock=tk.Message(text="not enough stock",font=(defualt_font.cget("family"),18),fg="white",bg="black")
+    global nomoney
+    nomoney=tk.Message(text="not enough money",font=(defualt_font.cget("family"),18),fg="white",bg="black")
+    global fr
+    fr=tk.Frame(start_game,bg="black")
+    global upgrades_button
+    upgrades_button= tk.Button(start_game,text="Upgrades",font="helvetica")
+    upgrades_button.config(command=lambda :upgrades_menu())
+    global stats
+    stats=tk.Frame(start_game,bg="black")
+    global e
+    e=tk.Entry(fr,font="helvetica")
+    size=(e.get())
+    global b,sel
+    b=tk.Button(fr,font="helvetica",text="Buy",bg="white")
+    b.config(command=lambda :buy_stocks(value, e.get()))
+    sel=tk.Button(fr,font="helvetica",text="Sell",bg="white")
+    sel.config(command=lambda :sell_stocks(value, e.get()),fg="red")
+    global msg
+    msg=tk.StringVar(value=f"${money}")
+    global display
+    display = tk.Label(stats,textvariable=msg,font=(defualt_font.cget("family"),30),fg="green",bg="black")
+    global stock_amount
+    stock_amount = tk.StringVar(value=f"holding {invidia} shares")
+    global stock_display
+    stock_display= tk.Label(stats,textvariable=stock_amount,bg="black",fg="white",font=(defualt_font.cget("family"),13))
+    stats.place(anchor="ne",relx=0.99,rely=0.02)
+    fr.place(anchor="sw",relx=0.01,rely=0.99)
+    stock_display.pack(anchor="ne")
+    display.pack(anchor="ne")
+    e.pack(side="left",padx=10)
+    b.pack(side="left",padx=10)
+    sel.pack(side="left",padx=10)
+    plot.style.use(["dark_background","bmh"])
+    global fig,ax,canvas
+    fig,ax= plot.subplots()
+    canvas = FigureCanvasTkAgg(fig, master=start_game)
+    canvas.get_tk_widget().place(anchor="nw",relx=0.01,rely=0.1,relheight=0.8, relwidth=0.85,)
+    upgrades_button.place(anchor="nw",relx=0.01,rely=0.01)
+    stock_change()
+
+start_game=tk.Tk()
+defualt_font=font.nametofont("TkDefaultFont")
+defualt_font.configure(family="helvetica")
+start_game.title("Bankrupt Choices")
+start_game.geometry("1600x900")
+start_game.configure(bg="black")
+logo = Image.open("assets/image.png")
+logo.thumbnail((500,500),Image.Resampling.LANCZOS)
+logo_image=ImageTk.PhotoImage(logo)
+frame1=tk.Frame(start_game,bg="black")
+start_button=tk.Button(frame1,text="Start Game",command=main,width=10,height=1,font=(defualt_font.cget("family"),22))
+stop_button=tk.Button(frame1,text="Exit",command=end,width=10,height=1,font=(defualt_font.cget("family"),22))
+frame1.place(anchor="center",relx=0.5,rely=0.5)
+logo_label=tk.Label(start_game,image=logo_image,highlightthickness=0,bd=0)
+logo_label.place(anchor="center",relx=0.5,rely=0.2)
+start_button.pack(padx=100,pady=10)
+stop_button.pack(padx=100,pady=10)
+start_game.protocol("WM_DELETE_WINDOW", end)
+start_game.mainloop()
+
+
+
+
+
+
+
+
