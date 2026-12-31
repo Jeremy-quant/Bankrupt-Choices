@@ -12,9 +12,10 @@ from PIL import Image ,ImageTk
 import random
 value=10
 x=10
-money=10000
+money=10000000000
 invidia=0
 last_five=[value]
+speed=3000
 #this is js a quick function for updating the money you have and the number of stocks you hold in gui
 def end():
      start_game.destroy()
@@ -41,7 +42,7 @@ def upgrades_menu():
      global speed_upgrade
      speed_upgrade=tk.Frame(start_game,bg="white")
      speed_msg=tk.Message(speed_upgrade,text="NEED for speed         \n[-100ms for stock change]",font=("helvetica",14),)
-     speed_button=tk.Button(speed_upgrade,text="$4000",fg="green",font=("helvetica",14))
+     speed_button=tk.Button(speed_upgrade,text="$4000",fg="green",font=("helvetica",14),command=in_speed)
      stats.place(anchor="ne",relx=0.99,rely=0.01)
      speed_upgrade.pack(fill="x",pady=25)
      speed_button.pack(side="right",padx=10)
@@ -121,7 +122,13 @@ def stock_change():
      ax.plot(current_days,price_history)
      ax.set_facecolor("black")
      canvas.draw()
-     start_game.after(3000,stock_change)
+     start_game.after(speed,stock_change)
+
+def in_speed():
+     global speed,money
+     speed=speed-100
+     money=money-4000
+     new_money()
     
 
 
