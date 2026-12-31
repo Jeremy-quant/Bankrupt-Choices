@@ -78,6 +78,7 @@ def buy_stocks(value,size):
     if (money<(int(value)*int(size))):
         nomoney.place(anchor="center",relx=0.5,rely=0.8)
         start_game.after(600,nomoney.place_forget)
+        nomoney.lift()
         
         return "no"
     size=int(e.get())
@@ -96,6 +97,7 @@ def sell_stocks(value,size):
      if (invidia*value)<(value*int(size)):
           nostock.place(anchor="center",relx=0.5,rely=0.8)
           start_game.after(600,nostock.place_forget)
+          nostock.lift()
 
           return "no"
      size=int(e.get())
@@ -142,8 +144,8 @@ def main():
     global stats
     stats=tk.Frame(start_game,bg="black")
     global e
-    e=tk.Entry(fr,font="helvetica")
-    size=(e.get())
+    vcmd = (start_game.register(lambda P: P == "" or (P.isdigit() and int(P) > 0)), '%P')
+    e=tk.Entry(fr,font="helvetica",validate="key",validatecommand=vcmd)
     global b,sel
     b=tk.Button(fr,font="helvetica",text="Buy",bg="white")
     b.config(command=lambda :buy_stocks(value, e.get()))
