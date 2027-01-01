@@ -10,14 +10,17 @@ import threading
 from tkinter import *
 from PIL import Image ,ImageTk
 import random
+import pygame
 
 #this is js a quick function for updating the money you have and the number of stocks you hold in gui
 def end():
+     on_click()
      start_game.destroy()
      plot.close("all")
 def end_menu():
      frame1.destroy()
      logo_label.destroy()
+     on_click()
 
 
 global new_money
@@ -43,6 +46,7 @@ def upgrades_menu():
      speed_upgrade.pack(fill="x",pady=25)
      speed_button.pack(side="right",padx=10)
      speed_msg.pack(side="left",padx=10)
+     on_click()
 
 
 def back_to_stocks():
@@ -59,6 +63,7 @@ def back_to_stocks():
      global fig,ax,canvas
      canvas.get_tk_widget().place(anchor="nw",relx=0.01,rely=0.1,relheight=0.8, relwidth=0.85)
      upgrades_button.place(anchor="nw",relx=0.01,rely=0.01)
+     on_click()
 
 
      
@@ -85,6 +90,7 @@ def buy_stocks(value,size):
     global invidia
     invidia=invidia+size
     print(invidia)
+    on_money_click()
     new_money()
 
     check_bankrupt()
@@ -105,6 +111,7 @@ def sell_stocks(value,size):
      money=money+(size*value)
      invidia=invidia-size    
      print(invidia)
+     on_money_click()
      new_money()
 
 def stock_change():
@@ -132,6 +139,7 @@ def in_speed():
      if money>=4000:
          speed=speed-100
          money=money-4000
+         on_money_click()
          check_bankrupt()
          if speed==500:
           speed_button.config(text="MAX",fg="red",bg="#4E4E4E",state="disabled")
@@ -188,8 +196,13 @@ def back_to_main():
      logo_label.place(anchor="center",relx=0.5,rely=0.2)
      start_button.pack(padx=100,pady=10)
      stop_button.pack(padx=100,pady=10)
-     
-          
+     on_click()
+
+def on_money_click():
+     money_sound.play()
+def on_click():
+     click_sound.play()
+   
           
 
 
@@ -263,6 +276,9 @@ defualt_font.configure(family="helvetica")
 start_game.title("Bankrupt Choices")
 start_game.geometry("1600x900")
 start_game.configure(bg="black")
+pygame.mixer.init()
+money_sound=pygame.mixer.Sound("assets/money.mp3")
+click_sound=pygame.mixer.Sound("assets/click.mp3")
 logo = Image.open("assets/image.png")
 logo.thumbnail((500,500),Image.Resampling.LANCZOS)
 logo_image=ImageTk.PhotoImage(logo)
@@ -276,6 +292,7 @@ start_button.pack(padx=100,pady=10)
 stop_button.pack(padx=100,pady=10)
 start_game.protocol("WM_DELETE_WINDOW", end)
 start_game.mainloop()
+
 
 
 
