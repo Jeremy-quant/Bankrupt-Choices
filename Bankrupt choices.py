@@ -10,12 +10,7 @@ import threading
 from tkinter import *
 from PIL import Image ,ImageTk
 import random
-value=10
-x=10
-money=4000
-invidia=0
-last_five=[value]
-speed=3000
+
 #this is js a quick function for updating the money you have and the number of stocks you hold in gui
 def end():
      start_game.destroy()
@@ -35,7 +30,7 @@ def upgrades_menu():
      stats.place_forget()
      canvas.get_tk_widget().place_forget()
      upgrades_button.place_forget()
-     global stocks
+     global stocks,speed_msg
      stocks=tk.Button(text="Stock",fg="black",font=("helvetica",14))
      stocks.pack(anchor="nw",padx=10,pady=10)
      stocks.config(command=lambda :back_to_stocks())
@@ -76,6 +71,8 @@ def back_to_stocks():
 
 # this is the function for buying stocks and ensuring you have enough money
 def buy_stocks(value,size):
+    if not size:
+         return
     global money
     if (money<(int(value)*int(size))):
         nomoney.place(anchor="center",relx=0.5,rely=0.8)
@@ -94,6 +91,8 @@ def buy_stocks(value,size):
 
 #this is the function for selling stocks and ensuring everything that comes with that
 def sell_stocks(value,size):
+     if not size:
+          return
      global invidia
      if (invidia*value)<(value*int(size)):
           nostock.place(anchor="center",relx=0.5,rely=0.8)
@@ -107,15 +106,15 @@ def sell_stocks(value,size):
      invidia=invidia-size    
      print(invidia)
      new_money()
-     check_bankrupt()
 
 def stock_change():
      day=["mon","tue","wed","thr","fri"]
      global value
-     value= value+random.randint(-2,2)
+     value= value+random.randint(-3,4)
      if value<= 0:
           value=1
      last_five.append(value)
+     global price_history
      price_history=last_five[-5:]
      print(price_history)
      current_days=day[:len(price_history)]
@@ -123,21 +122,28 @@ def stock_change():
      ax.plot(current_days,price_history)
      ax.set_facecolor("black")
      canvas.draw()
-     start_game.after(speed,stock_change)
+     global timer
+     timer = start_game.after(speed,stock_change)
+     msg_invidia.set(f"stock-${value}")
+     check_bankrupt()
 
 def in_speed():
      global speed,money
-     speed=speed-100
-     money=money-4000
-     check_bankrupt()
-     if speed==500:
+     if money>=4000:
+         speed=speed-100
+         money=money-4000
+         check_bankrupt()
+         if speed==500:
           speed_button.config(text="MAX",fg="red",bg="#4E4E4E",state="disabled")
+     else:
+          nomoney.place(anchor="center",relx=0.5,rely=0.8)
+          start_game.after(600,nomoney.place_forget)
 
           
      new_money()
 
 def check_bankrupt():
-     global endbank_image
+     global endbank_image,endbank_label
      if (value*invidia)+money<=1000:
           endbank=Image.open("assets/YouWentBankrupt.png")
           endbank_image=ImageTk.PhotoImage(endbank)
@@ -148,16 +154,58 @@ def check_bankrupt():
           sel.config(text="Sell",fg="black",bg="#4E4E4E",state="disabled")
           upgrades_button.config(text="upgrades",fg="black",bg="#4E4E4E",state="disabled")
           e.config(fg="black",bg="#4E4E4E",state="disabled")
-          speed_button.config(text="$4000",fg="green",bg="#4E4E4E",state="disabled")
-          stocks.config(text="Stocks",fg="black",bg="#4E4E4E",state="disabled")
-          
+          if speed_button is not None and stocks is not None:
+              speed_button.config(text="$4000",fg="green",bg="#4E4E4E",state="disabled")
+              stocks.config(text="Stocks",fg="black",bg="#4E4E4E",state="disabled")
 
+
+def back_to_main():
+     global logo_image,frame1,logo_label,timer
+     if timer is not None:
+          start_game.after_cancel(timer)
+          timer =None
+     exit_button.place_forget()
+     fr.place_forget()
+     stats.place_forget()
+     canvas.get_tk_widget().place_forget()
+     upgrades_button.place_forget()
+     if stocks is not None:
+          stocks.pack_forget()
+          stats.place_forget()
+          speed_upgrade.pack_forget()
+          speed_button.pack_forget()
+          speed_msg.pack_forget()
+     if (value*invidia)+money<=1000:
+          endbank_label.place_forget()
+     logo = Image.open("assets/image.png")
+     logo.thumbnail((500,500),Image.Resampling.LANCZOS)
+     logo_image=ImageTk.PhotoImage(logo)
+     frame1=tk.Frame(start_game,bg="black")
+     start_button=tk.Button(frame1,text="Start Game",command=main,width=10,height=1,font=(defualt_font.cget("family"),22))
+     stop_button=tk.Button(frame1,text="Exit",command=end,width=10,height=1,font=(defualt_font.cget("family"),22))
+     frame1.place(anchor="center",relx=0.5,rely=0.5)
+     logo_label=tk.Label(start_game,image=logo_image,highlightthickness=0,bd=0)
+     logo_label.place(anchor="center",relx=0.5,rely=0.2)
+     start_button.pack(padx=100,pady=10)
+     stop_button.pack(padx=100,pady=10)
+     
+          
+          
 
 
 
 #this is the place where I put most of the gui
 def main():
     end_menu()
+    global value,x,money,invidia,last_five,speed,speed_button,stocks
+    value=10
+    x=10
+    money=4001
+    invidia=0
+    last_five=[value]
+    speed=3000
+    speed_button=None
+    stocks=None
     global start_game
     global fail
     fail=tk.Message(text="You went bankrupt, time to go get a real job",font=(defualt_font.cget("family"),40),fg="white", bg="black")
@@ -180,9 +228,11 @@ def main():
     b.config(command=lambda :buy_stocks(value, e.get()))
     sel=tk.Button(fr,font="helvetica",text="Sell",bg="white")
     sel.config(command=lambda :sell_stocks(value, e.get()),fg="red")
-    global msg
+    global msg,msg_invidia
     msg=tk.StringVar(value=f"${money}")
-    global display
+    msg_invidia=tk.StringVar(value=f"stock-${value}")
+    global display,display_invidia
+    display_invidia=tk.Label(stats,textvariable=msg_invidia,font=(defualt_font.cget("family"),20),fg="white",bg="black")
     display = tk.Label(stats,textvariable=msg,font=(defualt_font.cget("family"),30),fg="green",bg="black")
     global stock_amount
     stock_amount = tk.StringVar(value=f"holding {invidia} shares")
@@ -201,6 +251,10 @@ def main():
     canvas = FigureCanvasTkAgg(fig, master=start_game)
     canvas.get_tk_widget().place(anchor="nw",relx=0.01,rely=0.1,relheight=0.8, relwidth=0.85,)
     upgrades_button.place(anchor="nw",relx=0.01,rely=0.01)
+    global exit_button
+    exit_button=tk.Button(text="exit",bg="white",fg="black",font=(defualt_font.cget("family")),command=lambda :back_to_main())
+    exit_button.place(anchor="nw", relx=0.08, rely=0.01)
+    display_invidia.pack(anchor="ne")
     stock_change()
 
 start_game=tk.Tk()
