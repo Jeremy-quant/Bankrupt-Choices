@@ -12,7 +12,7 @@ from PIL import Image ,ImageTk
 import random
 value=10
 x=10
-money=10000
+money=4000
 invidia=0
 last_five=[value]
 speed=3000
@@ -42,6 +42,7 @@ def upgrades_menu():
      global speed_upgrade
      speed_upgrade=tk.Frame(start_game,bg="white")
      speed_msg=tk.Message(speed_upgrade,text="NEED for speed         \n[-100ms for stock change]",font=("helvetica",14),)
+     global speed_button
      speed_button=tk.Button(speed_upgrade,text="$4000",fg="green",font=("helvetica",14),command=in_speed)
      stats.place(anchor="ne",relx=0.99,rely=0.01)
      speed_upgrade.pack(fill="x",pady=25)
@@ -89,8 +90,7 @@ def buy_stocks(value,size):
     print(invidia)
     new_money()
 
-    if money<=0 and (invidia)==0:
-            fail.place(anchor="center", relx=0.5,rely=0.5)
+    check_bankrupt()
 
 #this is the function for selling stocks and ensuring everything that comes with that
 def sell_stocks(value,size):
@@ -107,11 +107,12 @@ def sell_stocks(value,size):
      invidia=invidia-size    
      print(invidia)
      new_money()
+     check_bankrupt()
 
 def stock_change():
      day=["mon","tue","wed","thr","fri"]
      global value
-     value= value+random.randint(-2,2)
+     value= value+random.randint(-2,0)
      if value<= 0:
           value=1
      last_five.append(value)
@@ -128,8 +129,29 @@ def in_speed():
      global speed,money
      speed=speed-100
      money=money-4000
+     check_bankrupt()
+     if speed==500:
+          speed_button.config(text="MAX",fg="red",bg="#4E4E4E",state="disabled")
+
+          
      new_money()
-    
+
+def check_bankrupt():
+     global endbank_image
+     if (value*invidia)+money<=1000:
+          endbank=Image.open("assets/YouWentBankrupt.png")
+          endbank_image=ImageTk.PhotoImage(endbank)
+          endbank_label=tk.Label(start_game,image=endbank_image,highlightthickness=0,bd=0)
+          endbank_label.lift()
+          endbank_label.place(anchor="center",relx=0.5,rely=0.5)
+          b.config(text="Buy",fg="black",bg="#4E4E4E",state="disabled")
+          sel.config(text="Sell",fg="black",bg="#4E4E4E",state="disabled")
+          upgrades_button.config(text="upgrades",fg="black",bg="#4E4E4E",state="disabled")
+          e.config(fg="black",bg="#4E4E4E",state="disabled")
+          speed_button.config(text="$4000",fg="green",bg="#4E4E4E",state="disabled")
+          stocks.config(text="Stocks",fg="black",bg="#4E4E4E",state="disabled")
+          
+
 
 
 
