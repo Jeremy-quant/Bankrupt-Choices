@@ -41,10 +41,10 @@ def upgrades_menu():
      speed_upgrade=tk.Frame(start_game,bg="white")
      variation_upgrade=tk.Frame(start_game,bg="white")
      speed_msg=tk.Message(speed_upgrade,text="NEED for speed         \n[-100ms for stock change]",font=("helvetica",14),)
-     variation_msg=tk.Message(variation_upgrade,text="stocks go brrrrrr\n[increases stock variation both ways by one]",font=("helvetica",14),)
+     variation_msg=tk.Message(variation_upgrade,text="stocks go brrrrrr\n\n[increases stock variation both ways by one]",font=("helvetica",14),)
      global speed_button,variation_button
      speed_button=tk.Button(speed_upgrade,text="$4000",fg="green",font=("helvetica",14),command=in_speed)
-     variation_button=tk.Button(variation_upgrade,text="$10000",fg="green",font=("helvetica",14))
+     variation_button=tk.Button(variation_upgrade,text="$10000",fg="green",font=("helvetica",14),command=variation)
      stats.place(anchor="ne",relx=0.99,rely=0.01)
      speed_upgrade.pack(fill="x",pady=25)
      speed_button.pack(side="right",padx=10)
@@ -124,7 +124,7 @@ def sell_stocks(value,size):
 def stock_change():
      day=["mon","tue","wed","thr","fri"]
      global value
-     value= value+random.randint(-3,4)
+     value= value+random.randint(variation_1,variation_2)
      if value<= 0:
           value=1
      last_five.append(value)
@@ -170,9 +170,9 @@ def check_bankrupt():
           upgrades_button.config(text="upgrades",fg="black",bg="#4E4E4E",state="disabled")
           e.config(fg="black",bg="#4E4E4E",state="disabled")
           if speed_button is not None and stocks is not None:
-              speed_button.config(text="$4000",fg="green",bg="#4E4E4E",state="disabled")
-              stocks.config(text="Stocks",fg="black",bg="#4E4E4E",state="disabled")
-
+              speed_button.config(bg="#4E4E4E",state="disabled")
+              stocks.config(text="Stocks",bg="#4E4E4E",state="disabled")
+              variation_button.config(bg="#4E4E4E",state="disabled")
 
 def back_to_main():
      global logo_image,frame1,logo_label,timer,endbank_label
@@ -209,6 +209,24 @@ def on_money_click():
      money_sound.play()
 def on_click():
      click_sound.play()
+
+def variation():
+     global money,variation_1,variation_2
+     if money>=10000:
+          money=money-10000
+          variation_1=variation_1-1
+          variation_2=variation_2+1
+          on_money_click()
+          check_bankrupt()
+          new_money()
+     else:
+          nomoney.place(anchor="center",relx=0.5,rely=0.8)
+          start_game.after(600,nomoney.place_forget)
+     if variation_1==-15:
+          variation_button.config(text="MAX",state="disabled",bg="gray")
+          
+
+
    
           
 
@@ -217,10 +235,12 @@ def on_click():
 #this is the place where I put most of the gui
 def main():
     end_menu()
-    global value,x,money,invidia,last_five,speed,speed_button,stocks,endbank_label
+    global value,x,money,invidia,last_five,speed,speed_button,stocks,endbank_label,variation_1,variation_2
     value=10
+    variation_1=-3
+    variation_2=4
     x=10
-    money=4001
+    money=10000
     invidia=0
     last_five=[value]
     speed=3000
