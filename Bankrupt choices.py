@@ -37,20 +37,27 @@ def upgrades_menu():
      stocks=tk.Button(text="Stock",fg="black",font=("helvetica",14))
      stocks.pack(anchor="nw",padx=10,pady=10)
      stocks.config(command=lambda :back_to_stocks())
-     global speed_upgrade
+     global speed_upgrade,variation_upgrade
      speed_upgrade=tk.Frame(start_game,bg="white")
+     variation_upgrade=tk.Frame(start_game,bg="white")
      speed_msg=tk.Message(speed_upgrade,text="NEED for speed         \n[-100ms for stock change]",font=("helvetica",14),)
-     global speed_button
+     variation_msg=tk.Message(variation_upgrade,text="stocks go brrrrrr\n[increases stock variation both ways by one]",font=("helvetica",14),)
+     global speed_button,variation_button
      speed_button=tk.Button(speed_upgrade,text="$4000",fg="green",font=("helvetica",14),command=in_speed)
+     variation_button=tk.Button(variation_upgrade,text="$10000",fg="green",font=("helvetica",14))
      stats.place(anchor="ne",relx=0.99,rely=0.01)
      speed_upgrade.pack(fill="x",pady=25)
      speed_button.pack(side="right",padx=10)
      speed_msg.pack(side="left",padx=10)
+     variation_upgrade.pack(fill="x",pady=5)
+     variation_msg.pack(side="left",padx=10)
+     variation_button.pack(side="right",padx=10)
      on_click()
 
 
 def back_to_stocks():
      speed_upgrade.pack_forget()
+     variation_upgrade.pack_forget()
      global stocks
      stocks.pack_forget()
      stats.place(anchor="ne",relx=0.99,rely=0.02)
@@ -152,7 +159,7 @@ def in_speed():
 
 def check_bankrupt():
      global endbank_image,endbank_label
-     if (value*invidia)+money<=1000:
+     if (value*invidia)+money<=1000 and endbank_label==None:
           endbank=Image.open("assets/YouWentBankrupt.png")
           endbank_image=ImageTk.PhotoImage(endbank)
           endbank_label=tk.Label(start_game,image=endbank_image,highlightthickness=0,bd=0)
@@ -168,7 +175,7 @@ def check_bankrupt():
 
 
 def back_to_main():
-     global logo_image,frame1,logo_label,timer
+     global logo_image,frame1,logo_label,timer,endbank_label
      if timer is not None:
           start_game.after_cancel(timer)
           timer =None
@@ -181,10 +188,10 @@ def back_to_main():
           stocks.pack_forget()
           stats.place_forget()
           speed_upgrade.pack_forget()
-          speed_button.pack_forget()
-          speed_msg.pack_forget()
+          variation_upgrade.pack_forget()
      if (value*invidia)+money<=1000:
           endbank_label.place_forget()
+          endbank_label=None
      logo = Image.open("assets/image.png")
      logo.thumbnail((500,500),Image.Resampling.LANCZOS)
      logo_image=ImageTk.PhotoImage(logo)
@@ -210,7 +217,7 @@ def on_click():
 #this is the place where I put most of the gui
 def main():
     end_menu()
-    global value,x,money,invidia,last_five,speed,speed_button,stocks
+    global value,x,money,invidia,last_five,speed,speed_button,stocks,endbank_label
     value=10
     x=10
     money=4001
@@ -219,6 +226,7 @@ def main():
     speed=3000
     speed_button=None
     stocks=None
+    endbank_label=None
     global start_game
     global fail
     fail=tk.Message(text="You went bankrupt, time to go get a real job",font=(defualt_font.cget("family"),40),fg="white", bg="black")
